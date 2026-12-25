@@ -1,4 +1,4 @@
-import { ICubeStorageManageMode, IFieldSummary, IInsightSpace, Cube, ViewSpace, StatFuncName } from "visual-insights";
+import { ICubeStorageManageMode, IFieldSummary, IInsightSpace, ViewSpace, StatFuncName } from "visual-insights";
 
 import { IFieldMeta, IRow, ISyncEngine, PreferencePanelConfig } from "../../interfaces";
 import { IRathStorage } from "../../utils/storage";
@@ -62,8 +62,8 @@ async function startPipeLine (props: StartPipeLineProps) {
         const engine = EngineRef.current;
         if (engine === null) throw new Error('Engine is not created.');
         engine.params.limit = limit
-        engine.setData(dataSource)
-            .setFields(fieldsProps)
+        engine.cubeStorageManageMode = props.cubeStorageManageMode;
+        engine.setData(dataSource).setFields(fieldsProps);
         engine.univarSelection();
         times.push(performance.now())
         prints.push({ task: 'init&univar', value: times[times.length - 1] - times[times.length - 2] })
@@ -74,13 +74,7 @@ async function startPipeLine (props: StartPipeLineProps) {
         engine.clusterFields();
         times.push(performance.now())
         prints.push({ task: 'clusters', value: times[times.length - 1] - times[times.length - 2] })
-        const cube = new Cube({
-            dimensions: engine.dimensions,
-            measures: engine.measures,
-            cubeStorageManageMode: props.cubeStorageManageMode,
-            dataSource: engine.dataSource
-        })
-        await engine.buildCube(cube);
+        await engine.buildCube();
         times.push(performance.now())
         prints.push({ task: 'cube', value: times[times.length - 1] - times[times.length - 2] })
         engine.buildSubspaces();
@@ -130,7 +124,6 @@ async function specify (space: IInsightSpace) {
 async function associate (props: { dimensions: string[]; measures: string[] }) {
     const engine = EngineRef.current;
     if (engine === null) throw new Error('Engine is not created.');
-    engine.associate(props);
     if (EngineRef.mode === 'webworker' && EngineRef.mode === 'webworker') {
         return engine.associate(props);
     } else if (EngineRef.mode === 'clickhouse' && EngineRef.mode === 'clickhouse') {

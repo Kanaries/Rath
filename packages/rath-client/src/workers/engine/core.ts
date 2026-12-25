@@ -1,28 +1,97 @@
 
 import { getCombination } from '@kanaries/loa';
-import { IInsightSpace, InsightFlow, Cube, ViewSpace,  } from 'visual-insights'
+import { Cube, ICubeStorageManageMode, IDataStorage, IFieldSummary, IInsightSpace, IMutField, InsightFlow, IStorage, ViewSpace } from 'visual-insights'
 import { IRow, PreferencePanelConfig } from '../../interfaces';
 import { IVizSpace } from '../../store/megaAutomation';
 import { isSetEqual } from '../../utils';
+import { ColumnTable, DIST_BIN_NUM } from './columnar/columnTable';
+import { cramersVMatrix, pearsonMatrix } from './columnar/correlation';
+import { ColumnarCube, ColumnarCuboid } from './columnar/cube';
+import { summarizeField } from './columnar/fieldSummary';
 // import { setStateInStorage } from '../../utils/storage';
 import { intersect, setStateInStorage } from './utils';
 
 const { VIEngine, DataGraph } = InsightFlow
 
-export function entropyAcc (fl: number[]) {
+/** Members of the most frequent groups are evaluated one by one, the rest are merged as noise. */
+const DEFAULT_BIN_NUM = 16;
+/** Minimal interval between two reports of progress (ms). */
+const PROGRESS_INTERVAL = 200;
+
+/** Entropy of the distribution stored in fl[start, end), empty bins are ignored. */
+function entropyOfSlice(fl: ArrayLike<number>, start: number, end: number): number {
     let total = 0;
-    for (let i = 0; i < fl.length; i++) {
-        total += fl[i];
-    }
-    let tLog = Math.log2(total);
+    for (let i = start; i < end; i++) total += fl[i];
+    const tLog = Math.log2(total);
     let ent = 0;
-    for (let i = 0; i < fl.length; i++) {
-        ent = ent + fl[i] * (Math.log2(fl[i]) - tLog) / total
+    for (let i = start; i < end; i++) {
+        if (fl[i] > 0) ent = ent + fl[i] * (Math.log2(fl[i]) - tLog) / total;
     }
     return -ent;
 }
 
+/**
+ * Entropy of a measure under the condition of the view.
+ * @param dist distributions of all the groups, see ColumnarCuboid.getDist
+ */
+function conditionalEntropy(dist: Uint32Array, groupCount: number, totalCount: number): number {
+    // the most frequent groups in descending order, former group first when there is a tie.
+    const topGroups: number[] = [];
+    const topFreqs: number[] = [];
+    const topSize = DEFAULT_BIN_NUM - 1;
+    const noise = new Array<number>(DIST_BIN_NUM).fill(0);
+    let noiseFreq = 0;
+    const addNoise = (group: number, freq: number) => {
+        for (let b = 0; b < DIST_BIN_NUM; b++) noise[b] += dist[group * DIST_BIN_NUM + b];
+        noiseFreq += freq;
+    };
+    for (let group = 0; group < groupCount; group++) {
+        // TODO: [discuss] 讨论是否应当直接使用count
+        // Hao Chen, 9 months ago   (March 14th, 2022 7:03 PM) 
+        // props: 节省计算量
+        // cons: 强依赖于cube必须去计算count
+        let freq = 0;
+        for (let b = 0; b < DIST_BIN_NUM; b++) freq += dist[group * DIST_BIN_NUM + b];
+        if (topGroups.length === topSize) {
+            if (freq <= topFreqs[topSize - 1]) {
+                addNoise(group, freq);
+                continue;
+            }
+            addNoise(topGroups.pop()!, topFreqs.pop()!);
+        }
+        let pos = topGroups.length;
+        while (pos > 0 && topFreqs[pos - 1] < freq) pos--;
+        topGroups.splice(pos, 0, group);
+        topFreqs.splice(pos, 0, freq);
+    }
+    // An option which has been tried and turned off (useNestInfluence): if the frequency of a group, or of the noise
+    // group, is less than DEFAULT_BIN_NUM, use the entropy without condition instead of the entropy of the group:
+    //     conEnt += (freq / totalCount) * ent
+    let conEnt = 0;
+    for (let i = 0; i < topGroups.length; i++) {
+        const start = topGroups[i] * DIST_BIN_NUM;
+        conEnt += (topFreqs[i] / totalCount) * entropyOfSlice(dist, start, start + DIST_BIN_NUM);
+    }
+    if (noiseFreq > 0) {
+        conEnt += (noiseFreq / totalCount) * entropyOfSlice(noise, 0, DIST_BIN_NUM);
+    }
+    return conEnt;
+}
+
 class CustomDataGraph extends DataGraph {
+    private readonly table: ColumnTable;
+    public constructor(dimensions: string[], measures: string[], table: ColumnTable) {
+        super(dimensions, measures);
+        this.table = table;
+    }
+    public computeDGraph(): number[][] {
+        this.DG = cramersVMatrix(this.table, this.dimensions);
+        return this.DG;
+    }
+    public computeMGraph(): number[][] {
+        this.MG = pearsonMatrix(this.table, this.measures);
+        return this.MG;
+    }
 
     // public clusterDGraph(dataSource: IRow[], CORRELATION_THRESHOLD?: number) {
     //     const { dimensions, DIMENSION_CORRELATION_THRESHOLD } = this;
@@ -119,7 +188,24 @@ class CustomDataGraph extends DataGraph {
     //     return this.DG;
     // }
 }
+/** Same as DOMMAIN_SIZE_THRESHOLD_MAYBE_DROP in visual-insights. */
+const DOMAIN_SIZE_THRESHOLD_MAYBE_DROP = 20;
+
+/** Same as autoFieldSelect in visual-insights: fields with less entropy first, keep parts of them if there are too many. */
+function autoFieldSelect(fields: IFieldSummary[]): IFieldSummary[] {
+    const FULL_FIELD_USE_THRESHOLD = 25;
+    const PARTS_FIELD_THRESHOLD = 500;
+    const sorted = [...fields].sort((a, b) => a.features.entropy - b.features.entropy);
+    if (fields.length < FULL_FIELD_USE_THRESHOLD) return sorted;
+    if (fields.length >= PARTS_FIELD_THRESHOLD) return sorted.slice(0, 100);
+    const omiga = Math.round(Math.pow(100 - FULL_FIELD_USE_THRESHOLD, 2) / PARTS_FIELD_THRESHOLD);
+    return sorted.slice(0, Math.round(Math.sqrt(omiga * (fields.length - FULL_FIELD_USE_THRESHOLD)) + FULL_FIELD_USE_THRESHOLD));
+}
+
 export class RathEngine extends VIEngine {
+    public cubeStorageManageMode: ICubeStorageManageMode = ICubeStorageManageMode.LocalCache;
+    private columnTable: ColumnTable | null = null;
+    private columnarCube: ColumnarCube | null = null;
     public params: {
         limit: PreferencePanelConfig['viewSizeLimit']
     } = {
@@ -140,17 +226,74 @@ export class RathEngine extends VIEngine {
         // vie.workerCollection.enable(DefaultIWorker.outlier, false);
         // vie.workerCollection.enable(DefaultIWorker.trend, false);
     }
-    public async buildCube(injectCube?: Cube) {
-        const { measures, dataSource, dataGraph, dimensions, aggregators } = this;
-        let cube: Cube = injectCube || new Cube({
-            dimensions,
-            measures,
-            dataSource,
-            ops: aggregators
+    /** Columns are extracted lazily and shared by all the steps, as long as the data is not changed. */
+    private getColumnTable(): ColumnTable {
+        if (this.columnTable === null || this.columnTable.rows !== this.dataSource) {
+            this.columnTable = new ColumnTable(this.dataSource);
+        }
+        return this.columnTable;
+    }
+    private useColumnarCube(): ColumnarCube {
+        const cube = new ColumnarCube({
+            dimensions: this.dimensions,
+            measures: this.measures,
+            table: this.getColumnTable(),
+            cubeStorageManageMode: this.cubeStorageManageMode,
         });
-        await cube.buildBaseCuboid();
-        await Promise.all(dataGraph.DClusters.map((group) => cube.buildCuboidOnCluster(group)))
-        this.cube = cube;
+        this.columnarCube = cube;
+        // VIEngine only depends on getCuboid, getAggregatedRows and exportCuboids, which ColumnarCube provides.
+        this.cube = cube as unknown as Cube;
+        return cube;
+    }
+    public setData(dataSource: IRow[]): this {
+        // rows are never mutated by the engine, there is no need to copy them.
+        this.rawDataSource = dataSource;
+        this.dataSource = dataSource;
+        return this;
+    }
+    public setFields(mutFields: IMutField[]) {
+        const table = this.getColumnTable();
+        this.rawFields = mutFields.map(({ key, dataType, semanticType, analyticType }) => {
+            const summary = summarizeField(table, key);
+            const field: IFieldSummary = {
+                ...summary,
+                // types given by users come first
+                dataType: dataType === '?' ? summary.dataType : dataType,
+                semanticType: semanticType === '?' ? summary.semanticType : semanticType,
+                analyticType: analyticType === '?' ? summary.analyticType : analyticType,
+            };
+            if (field.analyticType === 'measure') table.releaseEncoded([key]);
+            return field;
+        });
+    }
+    /** Same as the default (auto) mode of VIEngine, but reuses the summary made in setFields. */
+    public univarSelection() {
+        const { rawFields, rawDataSource, minDistEvalSampleSize } = this;
+        const cookedFields = rawFields
+            .filter(({ analyticType, semanticType, features }) => {
+                if (analyticType !== 'dimension') return true;
+                if (semanticType !== 'nominal' && semanticType !== 'ordinal') return true;
+                return (
+                    features.unique <= DOMAIN_SIZE_THRESHOLD_MAYBE_DROP || rawDataSource.length / features.unique >= minDistEvalSampleSize
+                );
+            })
+            .map((field) => ({ ...field, features: { ...field.features } }));
+        this.fields = autoFieldSelect(cookedFields);
+        if (this.fields.every((f) => f.analyticType !== 'dimension')) {
+            const dims = cookedFields.filter((f) => f.analyticType === 'dimension').sort((a, b) => a.features.entropy - b.features.entropy);
+            if (dims.length > 0) this.fields.push(dims[0]);
+        }
+        this.fieldDictonary = new Map(cookedFields.map((f) => [f.key, f]));
+    }
+    public deSerialize(storage: IStorage, dataStorage?: IDataStorage) {
+        super.deSerialize(storage, dataStorage);
+        if (dataStorage) this.useColumnarCube();
+    }
+    public async buildCube() {
+        const cube = this.useColumnarCube();
+        for (const group of this.dataGraph.DClusters) {
+            await cube.buildCuboidOnCluster(group);
+        }
         return this;
     }
     public async createInsightSpaces(viewSpaces: ViewSpace[] = this.subSpaces): Promise<IInsightSpace[]> {
@@ -166,7 +309,7 @@ export class RathEngine extends VIEngine {
         return ansSpaces
     }
     public buildGraph(): this {
-        this.dataGraph = new CustomDataGraph(this.dimensions, this.measures);
+        this.dataGraph = new CustomDataGraph(this.dimensions, this.measures, this.getColumnTable());
         this.dataGraph.computeDGraph(this.dataSource);
         this.dataGraph.computeMGraph(this.dataSource);
         if (this.dimensions.length < 5) {
@@ -327,12 +470,15 @@ export class RathEngine extends VIEngine {
         // console.log(JSON.stringify(this.dimensions), JSON.stringify(this.dataGraph.DG), JSON.stringify(this.dataGraph.DClusters), JSON.stringify(this.dataGraph.dimensions))
         // console.log(this.dataGraph.dimensions.map(d => this.fields.find(f => f.key === d)!.name))
         const context = this;
-        const DEFAULT_BIN_NUM = 16;
-        const { measures: globalMeasures, fieldDictonary, params } = context
+        const { columnarCube: cube, measures: globalMeasures, fieldDictonary, params } = context
         let ansSpace: IInsightSpace[] = [];
-        if (context.cube === null) return ansSpace;
-        const globalCuboid = await context.cube.getCuboid([]);
-        const globalDist = await globalCuboid.getAggregatedRows(globalMeasures, globalMeasures.map(() => 'dist'));
+        if (cube === null) return ansSpace;
+        const globalCuboid = await cube.getCuboid([]);
+        /** entropy of measures without any condition */
+        const globalEntropy: Map<string, number> = new Map(
+            globalMeasures.map((mea) => [mea, globalCuboid.size > 0 ? entropyOfSlice(globalCuboid.getDist(mea), 0, DIST_BIN_NUM) : 0])
+        );
+        globalCuboid.releaseSource();
         const pureMeasureViewMeasures: string[][] = [];
         for (let measures of context.dataGraph.MClusters) {
             if (measures.length > params.limit.measure) {
@@ -347,10 +493,7 @@ export class RathEngine extends VIEngine {
             // const ent = 
             let totalEntLoss = 0;
             for (let mea of measures) {
-                let ent = 0;
-                if (globalDist.length > 0) {
-                    ent = entropyAcc(globalDist[0][mea].filter((d: number) => d > 0))
-                }
+                const ent = globalEntropy.get(mea)!;
                 totalEntLoss += (Math.log2(DEFAULT_BIN_NUM) - ent) / Math.log2(DEFAULT_BIN_NUM)
             }
             totalEntLoss /= measures.length;
@@ -374,71 +517,59 @@ export class RathEngine extends VIEngine {
             ansSpace.push(space);
             if (meaUniqSet.size === context.measures.length) break;
         }
-        let ii = 0;
-        for (let space of viewSpaces) {
-            ii++;
-            // FIXME: throtte
-            ii % 10 === 0 && setStateInStorage('explore_progress', ii / viewSpaces.length)
-            const { dimensions, measures } = space;
+        /**
+         * Entropy loss only depends on the dimensions and a single measure, while a measure appears in lots of
+         * measure sets. `drop` means the dimensions tell almost nothing about the measure.
+         */
+        const lossOfCuboid: WeakMap<ColumnarCuboid, Map<string, { value: number; drop: boolean }>> = new WeakMap();
+        const getEntropyLoss = (cuboid: ColumnarCuboid, mea: string) => {
+            let losses = lossOfCuboid.get(cuboid);
+            if (losses === undefined) {
+                losses = new Map();
+                lossOfCuboid.set(cuboid, losses);
+            }
+            let loss = losses.get(mea);
+            if (loss === undefined) {
+                const ent = globalEntropy.get(mea)!;
+                const totalCount = fieldDictonary.get(mea)!.features.size;
+                const gain = ent - conditionalEntropy(cuboid.getDist(mea), cuboid.size, totalCount);
+                loss = {
+                    value: gain / Math.log2(Math.min(DEFAULT_BIN_NUM, cuboid.size)),
+                    // alternatives of value:
+                    // gain / Math.log2(DEFAULT_BIN_NUM)
+                    // gain / Math.min(DEFAULT_BIN_NUM, cuboid.size)
+                    drop: gain / ent < 0.005
+                };
+                losses.set(mea, loss);
+            }
+            return loss;
+        }
+        let lastReport = performance.now();
+        let lastCuboid: ColumnarCuboid | null = null;
+        for (let ii = 0; ii < viewSpaces.length; ii++) {
+            if (performance.now() - lastReport > PROGRESS_INTERVAL) {
+                // progress is nice to have, it should never break the analysis.
+                await setStateInStorage('explore_progress', ii / viewSpaces.length).catch(() => undefined);
+                lastReport = performance.now();
+            }
+            const { dimensions, measures } = viewSpaces[ii];
             if (dimensions.length > params.limit.dimension || measures.length > params.limit.measure) {
                 continue;
             }
             let dropSpace = false;
-            const localCuboid = await context.cube.getCuboid(dimensions);
-            await localCuboid.loadStateInCache();
-            const localDist = await localCuboid.getAggregatedRows(measures, measures.map(() => 'dist'));
-            localCuboid.clearState();
+            const localCuboid = await cube.getCuboid(dimensions);
+            if (lastCuboid !== localCuboid) {
+                lastCuboid?.releaseSource();
+                lastCuboid = localCuboid;
+            }
             let totalEntLoss = 0;
             for (let mea of measures) {
-                let ent = 0;
-                if (globalDist.length > 0) {
-                    ent = entropyAcc(globalDist[0][mea].filter((d: number) => d > 0))
-                }
-                let conEnt = 0;
-                // let tEnt = 0;
                 if (!fieldDictonary.has(mea)) {
                     continue;
                 }
-                const totalCount = fieldDictonary.get(mea)!.features.size;
-                const distList = localDist.map(r => ({
-                    // TODO: [discuss] 讨论是否应当直接使用count
-                    // Hao Chen, 9 months ago   (March 14th, 2022 7:03 PM) 
-                    // props: 节省计算量
-                    // cons: 强依赖于cube必须去计算count
-                    freq: r[mea].reduce((total: number, value: number) => total + value, 0),
-                    dist: r[mea]
-                }))
-                const useNestInfluence = false;
-                // tEnt = entropy(distList.map(d => d.freq).filter(f => f > 0))
-                distList.sort((a, b) => b.freq - a.freq);
-                for (let i = 0; i < distList.length; i++) {
-                    if (i >= DEFAULT_BIN_NUM - 1) break;
-                    if (useNestInfluence && distList[i].freq < DEFAULT_BIN_NUM) {
-                        conEnt += (distList[i].freq / totalCount) * ent
-                    } else {
-                        const subEnt1 = entropyAcc(distList[i].dist.filter((d: number) => d > 0));
-                        conEnt += (distList[i].freq / totalCount) * subEnt1
-                    }
-                }
-                const noiseGroup = new Array(DEFAULT_BIN_NUM).fill(0);
-                let noiseFre = 0;
-                for (let i = DEFAULT_BIN_NUM - 1; i < distList.length; i++) {
-                    for (let j = 0; j < noiseGroup.length; j++) {
-                        noiseGroup[j] += distList[i].dist[j];    
-                    }
-                    noiseFre += distList[i].freq;
-                }
-                if (noiseFre > 0) {
-                    if (useNestInfluence && noiseFre < DEFAULT_BIN_NUM) {
-                        conEnt += (noiseFre / totalCount) * ent;
-                    } else {
-                        conEnt += (noiseFre / totalCount) * entropyAcc(noiseGroup.filter(d => d > 0));
-                    }
-                }
-                totalEntLoss += (ent - conEnt) / Math.log2(Math.min(DEFAULT_BIN_NUM, distList.length))
-                // totalEntLoss += (ent - conEnt) / Math.log2(DEFAULT_BIN_NUM)
-                // totalEntLoss += (ent - conEnt) / Math.min(DEFAULT_BIN_NUM, distList.length)
-                if ((ent - conEnt) / ent < 0.005) {
+                const loss = getEntropyLoss(localCuboid, mea);
+                totalEntLoss += loss.value;
+                if (loss.drop) {
                     dropSpace = true;
                     break;
                 }
@@ -453,6 +584,7 @@ export class RathEngine extends VIEngine {
                 impurity: totalEntLoss
             })
         }
+        lastCuboid?.releaseSource();
         ansSpace.sort((a, b) => Number(b.score) - Number(a.score));
         return ansSpace;
     }
