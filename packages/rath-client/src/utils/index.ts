@@ -1,7 +1,6 @@
-import { IAnalyticType, IDataType, ISemanticType, UnivariateSummary } from 'visual-insights';
+import type { IAnalyticType, IDataType, ISemanticType } from 'visual-insights';
 import type { IFieldMeta, IFilter } from '@kanaries/loa';
 import type { IRow, ICol, IVegaSubset } from '../interfaces';
-import { isDateTimeArray } from '../dev/workers/engine/dateTimeExpand';
 import { RATH_INDEX_COLUMN_KEY } from '../constants';
 import * as FileLoader from './fileParser';
 import * as Transform from './transform';
@@ -61,32 +60,6 @@ function inferAnalyticTypeFromSemanticType(semanticType: ISemanticType): IAnalyt
         default:
             return 'dimension';
     }
-}
-
-/**
- * 这里目前暂时包一层，是为了解耦具体的推断实现。后续这里要调整推断的逻辑。
- * 需要讨论这一层是否和交互层有关，如果没有关系，这一层包裹可以不存在这里，而是在visual-insights中。
- * @param data 原始数据
- * @param fid 字段id
- * @returns semantic type 列表
- */
-export function inferSemanticType(data: IRow[], fid: string): ISemanticType {
-    let st = UnivariateSummary.getFieldType(data, fid);
-    if (st === 'nominal') {
-        if (isDateTimeArray(data.map((row) => row[fid]))) st = 'temporal';
-    } else if (st === 'ordinal') {
-        const valueSet: Set<number> = new Set();
-        let _max = -Infinity;
-        let _min = Infinity;
-        for (let v of valueSet) {
-            _max = Math.max(_max, v);
-            _min = Math.max(_min, v);
-        }
-        if (_max - _min + 1 !== valueSet.size) {
-            st = 'quantitative';
-        }
-    }
-    return st;
 }
 
 function isSetEqual(A: any[], B: any[]) {
