@@ -89,61 +89,65 @@ export const DemoDataAssets = runtimeEnv.isProduction ? {
 
 export type IDemoDataKey = keyof typeof DemoDataAssets;
 
-export const useDemoDataOptions = function (): Array<{key: IDemoDataKey; text: string; nCols: number; nRows: number}> {
-    const options = useMemo<Array<{ key: IDemoDataKey; text: string; nCols: number; nRows: number }>>(() => {
-        return [
-            {
-                key: "CARS",
-                text: "Cars",
-                nCols: 9,
-                nRows: 406,
-            },
-            {
-                key: "STUDENTS",
-                text: "Students' Performance",
-                nCols: 8,
-                nRows: 1000,
-            },
-            {
-                key: 'BIKE_SHARING_DC',
-                text: 'Bike Sharing in Washington D.C.',
-                nCols: 16,
-                nRows: 17319,
-            },
-            {
-                key: "CAR_SALES",
-                text: "Car Sales",
-                nCols: 16,
-                nRows: 157,
-            },
-            {
-                key: "COLLAGE",
-                text: "Collage",
-                nCols: 16,
-                nRows: 1294,
-            },
-            {
-                key: "KEPLER",
-                text: "NASA Kepler",
-                nCols: 44,
-                nRows: 9218,
-            },
-            {
-                key: 'BTC_GOLD',
-                text: "2022MCM Problem C: Trading Strategies",
-                nCols: 7,
-                nRows: 464,
-            },
-            {
-                key: "TITANIC",
-                text: "Titanic",
-                nCols: 11,
-                nRows: 712,
-            },
-        ];
-    }, []);
-    return options;
+export interface IDemoDataset {
+    key: IDemoDataKey;
+    text: string;
+    nCols: number;
+    nRows: number;
 }
+
+export const DEMO_DATASETS: IDemoDataset[] = [
+    {
+        key: "CARS",
+        text: "Cars",
+        nCols: 9,
+        nRows: 406,
+    },
+    {
+        key: "STUDENTS",
+        text: "Students' Performance",
+        nCols: 8,
+        nRows: 1000,
+    },
+    {
+        key: 'BIKE_SHARING_DC',
+        text: 'Bike Sharing in Washington D.C.',
+        nCols: 16,
+        nRows: 17379,
+    },
+    {
+        key: "CAR_SALES",
+        text: "Car Sales",
+        nCols: 16,
+        nRows: 157,
+    },
+    {
+        key: "COLLAGE",
+        text: "Collage",
+        nCols: 16,
+        nRows: 1294,
+    },
+    {
+        key: "KEPLER",
+        text: "NASA Kepler",
+        nCols: 44,
+        nRows: 9218,
+    },
+    {
+        key: 'BTC_GOLD',
+        text: "2022MCM Problem C: Trading Strategies",
+        nCols: 7,
+        nRows: 464,
+    },
+    {
+        key: "TITANIC",
+        text: "Titanic",
+        nCols: 11,
+        nRows: 712,
+    },
+];
+
+export const useDemoDataOptions = (): IDemoDataset[] => DEMO_DATASETS;
 
 export const SEMANTIC_TYPE_CHOICES: {key: string; text: string }[] = [
     { key: 'nominal', text: 'nominal' },

@@ -120,6 +120,7 @@ h2, h3 {
   right: 0px;
   min-height: 0;
   overflow: hidden;
+  background: var(--sidebar-background);
 }
 
 .main-app-container > .main-app-content{
@@ -129,6 +130,16 @@ h2, h3 {
   min-width: 0;
   min-height: 0;
   overflow: auto;
+}
+
+/* The page sits on the app ground as one quiet panel. The outline is a shadow so
+   it takes no layout space from pages that size themselves by viewport height. */
+@media (min-width: 768px) {
+  .main-app-container > .main-app-content{
+    margin: 8px 8px 8px 0;
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px var(--border);
+  }
 }
 
 .kanaries-copy-right-footer{

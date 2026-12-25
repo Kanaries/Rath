@@ -13,103 +13,89 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { observer } from 'mobx-react-lite';
-import { IMuteFieldBase, IRow } from '../../interfaces';
-import { DataSourceTag, IDBMeta, setDataStorage } from '../../utils/storage';
-import { useGlobalStore } from '../../store';
-import { PIVOT_KEYS } from '../../constants';
+import intl from 'react-intl-universal';
 import { notify } from '../../components/error';
-import { RathIcon } from '../../components/icons';
+import { PageBody, PageHeader } from '../../components/page-header';
 import { Button } from '../../components/ui/button';
-import HistoryPanel from './history';
-import ConnectionCreation from './create';
+import { RathIcon } from '../../components/icons';
+import { IDataSourceType } from '../../global';
+import { useGlobalStore } from '../../store';
+import { readLastSession } from '../../utils/last-session';
+import { getDataStorageList, type IDBMeta } from '../../utils/storage';
+import FirstVisit from '../home/first-visit';
+import ReturningVisit from '../home/returning-visit';
+import { isFileTooLarge } from './file/file-size';
+import SourceForm from './source-form';
 
-interface DataConnectionProps {
-    // show: boolean;
-    // loading: boolean;
-    // onClose: () => void;
-    // onStartLoading: () => void;
-    // onLoadingFailed: (err: any) => void;
-    // onDataLoaded: (fields: IMuteFieldBase[], dataSource: IRow[], name?: string, tag?: DataSourceTag | undefined, withHistory?: IDBMeta | undefined) => void;
-    // onDataLoading: (p: number) => void;
-    // toggleLoadingAnimation: (on: boolean) => void;
-}
-enum DS_PAGE_KEYS {
-    display = 'display',
-    create = 'create',
-}
+type View = { kind: 'home' } | { kind: 'import' } | { kind: 'source'; source: IDataSourceType; file?: File };
 
-const DataConnection: React.FC<DataConnectionProps> = (props) => {
-    const { dataSourceStore, commonStore, megaAutoStore, semiAutoStore } = useGlobalStore();
-    // const { show, onClose, onDataLoaded, loading, onStartLoading, onLoadingFailed, onDataLoading, toggleLoadingAnimation } = props;
-    const [dsPageKey, setDsPageKey] = useState<DS_PAGE_KEYS>(DS_PAGE_KEYS.display);
+const HOME: View = { kind: 'home' };
 
-    const onSelectPannelClose = useCallback(() => {
-        // dataSourceStore.setShowDataImportSelection(false);
-        commonStore.setAppKey(PIVOT_KEYS.dataSource);
+const DataConnection: React.FC = () => {
+    const { commonStore } = useGlobalStore();
+    const [view, setView] = useState<View>(() => (commonStore.importRequested ? { kind: 'import' } : HOME));
+    const [datasets, setDatasets] = useState<IDBMeta[] | null>(null);
+    const [session] = useState(readLastSession);
+
+    useEffect(() => {
+        commonStore.clearImportRequest();
+        let active = true;
+        getDataStorageList()
+            .then((list) => active && setDatasets(list.sort((a, b) => b.editTime - a.editTime)))
+            .catch(() => active && setDatasets([]));
+        return () => {
+            active = false;
+        };
     }, [commonStore]);
 
-    const onSelectDataLoaded = useCallback(
-        (fields: IMuteFieldBase[], dataSource: IRow[], name?: string, tag?: DataSourceTag | undefined, withHistory?: IDBMeta | undefined) => {
-            megaAutoStore.init();
-            semiAutoStore.init();
-            dataSourceStore.loadDataWithInferMetas(dataSource, fields);
-            if (name && tag !== undefined) {
-                dataSourceStore.setDatasetId(name);
-                setDataStorage(name, fields, dataSource, tag, withHistory);
-            }
-        },
-        [dataSourceStore, megaAutoStore, semiAutoStore]
-    );
+    const openSource = useCallback((source: IDataSourceType) => setView({ kind: 'source', source }), []);
+    const openFile = useCallback((file: File) => {
+        if (isFileTooLarge(file)) {
+            notify({ type: 'error', title: 'Failed to upload', content: intl.get('dataSource.advice.upload_file_too_large') });
+            return;
+        }
+        setView({ kind: 'source', source: IDataSourceType.FILE, file });
+    }, []);
 
-    const onLoadingFailed = useCallback(
-        (err: any) => {
-            dataSourceStore.setLoading(false);
-            notify({
-                type: 'error',
-                title: '[Data Loading Error]',
-                content: `${err}`,
-            });
-        },
-        [dataSourceStore]
-    );
+    const title = intl.get('menu.connection');
+    // Wait for the history before drawing, so that returning users never see the first-visit page flash by.
+    if (datasets === null) return <PageHeader title={title} />;
 
+    const returning = datasets.length > 0;
+
+    if (view.kind === 'source') {
+        return (
+            <SourceForm
+                source={view.source}
+                initialFile={view.file}
+                homeLabel={title}
+                onBack={() => setView(returning ? { kind: 'import' } : HOME)}
+            />
+        );
+    }
+
+    const showImport = view.kind === 'import' || !returning;
     return (
-        <div className="content-container">
-            <div>
-                {dsPageKey === DS_PAGE_KEYS.display && (
+        <>
+            <PageHeader title={title}>
+                {returning && (
                     <Button
                         type="button"
-                        className="gap-1.5"
-                        onClick={() => {
-                            setDsPageKey(DS_PAGE_KEYS.create);
-                        }}
+                        variant="outline"
+                        className="gap-1.5 bg-transparent text-[13px]"
+                        onClick={() => setView(showImport ? HOME : { kind: 'import' })}
                     >
-                        <RathIcon name="Add" />
-                        Create DataSource
+                        <RathIcon name={showImport ? 'Back' : 'Upload'} size={15} />
+                        {intl.get(showImport ? 'home.recent.title' : 'home.import.title')}
                     </Button>
                 )}
-                {dsPageKey === DS_PAGE_KEYS.create && (
-                    <Button
-                        type="button"
-                        className="gap-1.5"
-                        onClick={() => {
-                            setDsPageKey(DS_PAGE_KEYS.display);
-                        }}
-                    >
-                        <RathIcon name="Database" />
-                        My Data
-                    </Button>
-                )}
-            </div>
-            <div>
-                {dsPageKey === DS_PAGE_KEYS.display && (
-                    <HistoryPanel onClose={onSelectPannelClose} onDataLoaded={onSelectDataLoaded} onLoadingFailed={onLoadingFailed} />
-                )}
-                {dsPageKey === DS_PAGE_KEYS.create && <ConnectionCreation />}
-            </div>
-        </div>
+            </PageHeader>
+            <PageBody>
+                {showImport ? <FirstVisit onFile={openFile} onSource={openSource} /> : <ReturningVisit datasets={datasets} session={session} />}
+            </PageBody>
+        </>
     );
 };
 

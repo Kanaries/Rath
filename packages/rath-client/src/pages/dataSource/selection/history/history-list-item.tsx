@@ -7,7 +7,7 @@ import { FileTypeIcon, RathIcon } from '../../../../components/icons';
 import { Button } from '../../../../components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../../../components/ui/tooltip';
 import { IDBMeta, updateDataStorageUserTagGroup, UserTagGroup, userTagGroupColors } from '../../../../utils/storage';
-import { RathDemoVirtualExt } from '../demo';
+import { RathDemoVirtualExt } from '../../../../utils/demo-data';
 import { IDataSourceType } from '../../../../global';
 import getFileIcon from './get-file-icon';
 

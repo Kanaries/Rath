@@ -19,10 +19,10 @@ import styled from 'styled-components';
 import { FileTypeIcon } from '../../components/icons';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Label } from '../../components/ui/label';
-import { IDatasetBase, IMuteFieldBase, IRow } from '../../interfaces';
-import { DEMO_DATA_REQUEST_TIMEOUT } from '../../constants';
+import { IMuteFieldBase, IRow } from '../../interfaces';
+import { RathDemoVirtualExt, requestDemoData } from '../../utils/demo-data';
 import { DataSourceTag, IDBMeta } from '../../utils/storage';
-import { DemoDataAssets, IDemoDataKey, useDemoDataOptions } from '../dataSource/config';
+import { useDemoDataOptions } from '../dataSource/config';
 import useBoundingClientRect from '../../hooks/use-bounding-client-rect';
 import getFileIcon from './history/get-file-icon';
 
@@ -32,48 +32,6 @@ interface DemoDataProps {
     onLoadingFailed: (err: any) => void;
     onDataLoaded: (fields: IMuteFieldBase[], dataSource: IRow[], name: string, tag: DataSourceTag, withHistory?: IDBMeta | undefined) => void;
 }
-
-function valueFix (ds: IDatasetBase): IDatasetBase {
-    for (let field of ds.fields) {
-        if (typeof field.analyticType !== 'string') field.analyticType = 'dimension';
-        if (typeof field.semanticType !== 'string') field.semanticType = 'nominal';
-        if (typeof field.geoRole !== 'string') field.geoRole = 'none';
-    }
-    return ds;
-}
-
-function requestDemoData (dsKey: IDemoDataKey = 'CARS'): Promise<IDatasetBase> {
-    return new Promise<IDatasetBase>((resolve, reject) => {
-        const assetUrl = DemoDataAssets[dsKey];
-        let isTimeout = false;
-        setTimeout(() => {
-            isTimeout = true;
-        }, DEMO_DATA_REQUEST_TIMEOUT)
-        fetch(assetUrl).then(res => res.json())
-            .then(res => {
-                if (!isTimeout) {
-                    resolve(valueFix(res as IDatasetBase))
-                } else {
-                    reject('Demo Data Request Timeout.')
-                }
-            })
-            .catch(err => reject(err));
-    })
-    // const assetUrl = DemoDataAssets[dsKey];
-    // try {
-    //     const res = await fetch(assetUrl);
-    //     const { dataSource, fields } = await res.json();
-    //     return { dataSource, fields };
-    // } catch (error) {
-    //     console.error(error)
-    //     return {
-    //         dataSource: [],
-    //         fields: []
-    //     }
-    // }
-}
-
-export const RathDemoVirtualExt = 'rath-demo.json';
 
 const Container = styled.div`
     display: flex;
@@ -85,6 +43,7 @@ const Container = styled.div`
 `;
 
 const List = styled.div`
+    width: 100%;
     margin: 1em 0;
     overflow: hidden auto;
     display: grid;

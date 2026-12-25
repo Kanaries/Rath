@@ -24,6 +24,7 @@ import { Button } from '../../../components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../../components/ui/tabs';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../../components/ui/tooltip';
 import getFileIcon from '../history/get-file-icon';
+import { isFileTooLarge } from './file-size';
 
 const Container = styled.div`
     display: flex;
@@ -43,7 +44,7 @@ const Input = styled.div`
 `;
 
 const ActionGroup = styled.div`
-    border: 1px solid #8884;
+    border: 1px solid var(--border);
     border-left: none;
     flex-grow: 1;
     flex-shrink: 1;
@@ -92,16 +93,16 @@ const ActionGroup = styled.div`
 `;
 
 const InputButton = styled.div`
-    border: 1px solid #115ea320;
+    border: 1px solid var(--border);
     width: 100%;
     height: 100%;
     cursor: pointer;
-    color: #115ea3a0;
+    color: var(--muted-foreground);
     display: flex;
     align-items: center;
     justify-content: center;
     :hover {
-        background-color: #115ea308;
+        background-color: var(--accent);
     }
     > * {
         pointer-events: none;
@@ -110,7 +111,7 @@ const InputButton = styled.div`
 `;
 
 const FileOutput = styled.div`
-    border: 1px solid #8884;
+    border: 1px solid var(--border);
     width: 100%;
     height: 100%;
     display: flex;
@@ -190,8 +191,6 @@ const PreviewArea = styled.table`
     }
 `;
 
-const MAX_UPLOAD_SIZE = 1024 * 1024 * 128;
-
 function formatSize(size: number) {
     if (size < 1024) {
         return `${size}B`;
@@ -238,7 +237,7 @@ const FileUpload = forwardRef<{ reset: () => void }, IFileUploadProps>(function 
 
     const handleUpload = useCallback(() => {
         const [file] = fileInputRef.current?.files ?? [];
-        if (!file.name.endsWith('.csv') && file.size > MAX_UPLOAD_SIZE) {
+        if (file && isFileTooLarge(file)) {
             notify({
                 type: 'error',
                 title: 'Failed to upload',
@@ -293,7 +292,7 @@ const FileUpload = forwardRef<{ reset: () => void }, IFileUploadProps>(function 
             <ActionGroup>
                 {preview ? (
                     <Tabs value={previewTab} onValueChange={(value) => setPreviewTab(value as typeof previewTab)}>
-                        <TabsList>
+                        <TabsList className="self-start">
                             <TabsTrigger value="parsed">{intl.get('dataSource.upload.preview_parsed')}</TabsTrigger>
                             {previewOfFull && <TabsTrigger value="full">{intl.get('dataSource.upload.preview_full')}</TabsTrigger>}
                             <TabsTrigger value="raw">{intl.get('dataSource.upload.preview_raw')}</TabsTrigger>

@@ -63,6 +63,8 @@ const Container = styled.div`
 `;
 
 interface FileDataProps {
+    /** Opens with this file already chosen. */
+    initialFile?: File;
     onClose: () => void;
     onLoadingFailed: (err: any) => void;
     onDataLoaded: (fields: IMuteFieldBase[], dataSource: IRow[], name: string, tag: DataSourceTag, withHistory?: IDBMeta | undefined) => void;
@@ -71,7 +73,7 @@ interface FileDataProps {
 }
 
 const FileData: FC<FileDataProps> = (props) => {
-    const { onClose, onDataLoaded, onLoadingFailed, onDataLoading, toggleLoadingAnimation } = props;
+    const { initialFile, onClose, onDataLoaded, onLoadingFailed, onDataLoading, toggleLoadingAnimation } = props;
     const [sampleMethod, setSampleMethod] = useState<SampleKey>(SampleKey.none);
     const [sampleSize, setSampleSize] = useState<number>(500);
     const [charset, setCharset] = useState<Charset>('utf-8');
@@ -90,7 +92,7 @@ const FileData: FC<FileDataProps> = (props) => {
         };
     }, [separator]);
 
-    const [preview, setPreview] = useState<File | null>(null);
+    const [preview, setPreview] = useState<File | null>(initialFile ?? null);
     const [previewOfRaw, setPreviewOfRaw] = useState<string | null>(null);
     const [previewOfFull, setPreviewOfFull] = useState<Awaited<ReturnType<typeof loadDataFile>> | null>(null);
     const [previewOfFile, setPreviewOfFile] = useState<Awaited<ReturnType<typeof loadDataFile>> | null>(null);

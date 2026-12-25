@@ -47,6 +47,7 @@ import {
     Headset,
     HelpCircle,
     History,
+    House,
     Images,
     IndentDecrease,
     IndentIncrease,
@@ -158,6 +159,7 @@ export const legacyIconNames = [
     'Help',
     'HintText',
     'History',
+    'Home',
     'Info',
     'InfoSolid',
     'Lightbulb',
@@ -280,6 +282,7 @@ export const legacyIconMap: Record<LegacyIconName, LucideIcon> = {
     Help: HelpCircle, // 帮助
     HintText: Lightbulb, // 提示
     History: History, // 历史
+    Home: House, // 首页
     Info: Info, // 信息
     InfoSolid: Info, // 重要信息
     Lightbulb: Lightbulb, // 建议

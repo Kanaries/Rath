@@ -22,7 +22,7 @@ import styled from 'styled-components';
 import { FileTypeIcon } from '../../../components/icons';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../../components/ui/card';
 import { IDBMeta } from '../../../utils/storage';
-import { RathDemoVirtualExt } from '../demo';
+import { RathDemoVirtualExt } from '../../../utils/demo-data';
 import { IDataSourceType } from '../../../global';
 import getFileIcon from './get-file-icon';
 

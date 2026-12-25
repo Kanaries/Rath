@@ -67,17 +67,15 @@ test('Tailwind and shadcn keep compact controls, public assets and dialog behavi
 
     await page.goto('/rath/', { waitUntil: 'networkidle' });
 
-    const createButton = page.getByRole('button', { name: /Create DataSource/i });
-    await expect(createButton).toBeVisible();
-    await expect(createButton).toHaveCSS('height', '32px');
-    await expect(createButton).toHaveCSS('color', 'rgb(255, 255, 255)');
-    await expect(createButton).toHaveCSS('background-color', 'rgb(15, 15, 15)');
+    const chooseFile = page.getByRole('button', { name: 'Choose file' });
+    await expect(chooseFile).toBeVisible();
+    await expect(chooseFile).toHaveCSS('height', '32px');
+    await expect(chooseFile).toHaveCSS('color', 'rgb(255, 255, 255)');
+    await expect(chooseFile).toHaveCSS('background-color', 'rgb(15, 15, 15)');
 
-    await createButton.click();
-    await expect(page.locator('main [role="button"]')).toHaveCount(5);
-    const sourceImages = page.locator('main img');
-    await expect(sourceImages).toHaveCount(5);
-    await expect.poll(() => sourceImages.evaluateAll((images) => images.every((image) => image.complete && image.naturalWidth > 0))).toBe(true);
+    await expect(page.getByRole('group', { name: 'All views in the sample' }).getByRole('button')).toHaveCount(36);
+    const logo = page.locator('[data-sidebar="header"] img');
+    await expect.poll(() => logo.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
 
     await page.getByRole('button', { name: /Preferences/i }).click();
     await expect(page.getByRole('dialog', { name: /Preferences/i })).toBeVisible();
@@ -113,8 +111,7 @@ test('DataSource table preserves virtual scrolling, styling and text-pattern int
     });
 
     await page.goto('/', { waitUntil: 'networkidle' });
-    await page.getByRole('button', { name: /Create DataSource/i }).click();
-    await page.getByText('Demo', { exact: true }).click();
+    await page.getByRole('button', { name: 'More samples' }).click();
     await page.getByRole('gridcell', { name: /^Cars\b/ }).click();
     await expect(page.getByText(/9 columns × 406 rows/)).toBeVisible();
 
@@ -259,8 +256,7 @@ test('DataSource wide tables virtualize columns independently from row interacti
     });
 
     await page.goto('/', { waitUntil: 'networkidle' });
-    await page.getByRole('button', { name: /Create DataSource/i }).click();
-    await page.getByText('Demo', { exact: true }).click();
+    await page.getByRole('button', { name: 'More samples' }).click();
     await page.getByRole('gridcell', { name: /^Kepler\b/ }).click();
     await expect(page.getByText(/44 columns × 9218 rows/)).toBeVisible();
 
@@ -333,8 +329,7 @@ test('React 19 loads Graphic Walker and completes a Shadow DOM drag', async ({ p
     });
 
     await page.goto('/', { waitUntil: 'networkidle' });
-    await page.getByRole('button', { name: /Create DataSource/i }).click();
-    await page.getByText('Demo', { exact: true }).click();
+    await page.getByRole('button', { name: 'More samples' }).click();
     await page.getByRole('gridcell', { name: /^Cars\b/ }).click();
     await expect(page.getByText(/9 columns × 406 rows/)).toBeVisible();
     await page.getByRole('button', { name: /Start Analysis/i }).click();

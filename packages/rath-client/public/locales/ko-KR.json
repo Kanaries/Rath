@@ -58,20 +58,164 @@
         "gallery": "갤러리"
     },
     "menu": {
-        "dataSource": "데이터 소스",
-        "eda": "탐색",
-        "editor": "인터랙티브 파이프라인",
-        "vizPipe": "지원",
-        "support": "데이터 자동 조종",
-        "megaAuto": "데이터 공동 조종",
-        "semiAuto": "인사이더(α)",
-        "devCollection": "대시보드 디자이너",
-        "dashBoardDesigner": "데이터 페인터",
-        "painter": "컬렉션",
-        "collection": "대시보드",
-        "dashboard": "인과적인",
-        "causal": "데이터 연결",
-        "connection": "선호"
+        "dataSource": "데이터 준비",
+        "eda": "탐색적 데이터 분석",
+        "editor": "데이터 탐색",
+        "vizPipe": "인터랙티브 파이프라인",
+        "support": "지원",
+        "megaAuto": "데이터 자동 조종",
+        "semiAuto": "데이터 공동 조종",
+        "devCollection": "인사이더(α)",
+        "dashBoardDesigner": "대시보드 디자이너",
+        "painter": "데이터 페인터",
+        "collection": "컬렉션",
+        "dashboard": "대시보드",
+        "causal": "인과 분석",
+        "connection": "홈",
+        "library": "결과",
+        "appearance": "화면 모드",
+        "light": "밝게",
+        "dark": "어둡게",
+        "system": "시스템 설정",
+        "language": "언어",
+        "collapse": "탐색 메뉴 접기",
+        "expandNav": "탐색 메뉴 펼치기"
+    },
+    "home": {
+        "title": "표를 넘기면 RATH가 패턴을 찾아냅니다",
+        "description": "데이터를 가져오면 RATH가 필드 사이의 관계를 살펴보고 볼 만한 것을 차트로 그립니다.",
+        "loading": "데이터를 불러오는 중",
+        "dataset": {
+            "none": "아직 데이터가 없습니다",
+            "rows": "{rows}행",
+            "open": "현재 데이터: {name}"
+        },
+        "import": {
+            "title": "데이터 가져오기",
+            "drop": "CSV, Excel 또는 JSON 파일을 여기에 놓으세요",
+            "release": "놓으면 이 파일을 가져옵니다",
+            "choose": "파일 선택",
+            "url": "URL",
+            "local": "파일은 브라우저 안에서 처리되고 저장됩니다."
+        },
+        "sample": {
+            "title": "먼저 샘플 보기",
+            "summary": "자동차 {cars}대에서 RATH가 찾은 뷰 {views}개",
+            "open": "샘플 열기",
+            "more": "다른 샘플",
+            "list": "샘플의 모든 뷰",
+            "separator": ", ",
+            "pair": "{x} · {y}",
+            "distribution": "{name} 분포",
+            "mean": "평균 {name}",
+            "origin": "생산지",
+            "year": "연도",
+            "count": "차량 수",
+            "sizeBy": {
+                "cyl": "원이 클수록 실린더가 많음",
+                "hp": "원이 클수록 마력이 큼",
+                "year": "원이 클수록 최신"
+            }
+        },
+        "chart": {
+            "xAxis": "가로축 {name}",
+            "yAxis": "세로축 {name}"
+        },
+        "origin": {
+            "usa": "미국",
+            "europe": "유럽",
+            "japan": "일본"
+        },
+        "field": {
+            "mpg": "연비",
+            "cyl": "실린더 수",
+            "disp": "배기량",
+            "hp": "마력",
+            "wt": "차량 무게",
+            "acc": "가속 시간"
+        },
+        "axis": {
+            "mpg": "연비(마일/갤런)",
+            "cyl": "실린더 수",
+            "disp": "배기량(세제곱인치)",
+            "hp": "마력",
+            "wt": "무게(파운드)",
+            "acc": "가속 시간(초)"
+        },
+        "more": {
+            "cyl": "실린더가 많은",
+            "disp": "배기량이 큰",
+            "hp": "마력이 큰",
+            "wt": "차체가 무거운"
+        },
+        "finding": {
+            "together": "{x} 차는 {y} 편입니다",
+            "mpgRange": "10대 중 6대는 갤런당 15~30마일을 달립니다",
+            "accRange": "절반이 넘는 차의 가속 시간이 14~18초입니다",
+            "rise": "1970~1982년 {name}: {from}에서 {to}(으)로 증가",
+            "fall": "1970~1982년 {name}: {from}에서 {to}(으)로 감소",
+            "top": {
+                "mpg": "평균 연비가 가장 좋은 곳: {origin}",
+                "cyl": "평균 실린더 수가 가장 많은 곳: {origin}",
+                "disp": "평균 배기량이 가장 큰 곳: {origin}",
+                "hp": "평균 마력이 가장 큰 곳: {origin}",
+                "wt": "평균 무게가 가장 무거운 곳: {origin}",
+                "acc": "평균 가속 시간이 가장 긴 곳: {origin}"
+            }
+        },
+        "relation": {
+            "strength": "상관 정도",
+            "wt": "무거운 차일수록 연비가 낮습니다",
+            "disp": "배기량이 클수록 연비가 낮습니다",
+            "hp": "마력이 클수록 연비가 낮습니다",
+            "cyl": "실린더가 많을수록 연비가 낮습니다",
+            "acc": "가속 시간과 연비의 관계는 약합니다"
+        },
+        "resume": {
+            "title": "이어서 계속하기",
+            "opened": "마지막으로 연 때",
+            "stoppedAt": "멈춘 곳",
+            "progress": "진행 상황",
+            "view": "뷰 {count}개 중 {index}번째",
+            "continue": "계속하기",
+            "open": "열기",
+            "viewData": "데이터 보기",
+            "previewNote": "이 데이터에서 가장 밀접한 두 숫자 필드"
+        },
+        "recent": {
+            "title": "최근 데이터",
+            "search": "이름으로 검색",
+            "notFound": "일치하는 데이터가 없습니다",
+            "size": "{rows}행, {cols}열",
+            "today": "오늘",
+            "yesterday": "어제"
+        },
+        "noData": {
+            "trySample": "자동차 샘플로 해보기",
+            "previewTitle": "사용 예시",
+            "megaAuto": {
+                "title": "볼 만한 차트를 자동으로 찾아 줍니다",
+                "description": "RATH가 필드 조합을 살펴보고 가장 뚜렷한 패턴부터 보여 줍니다. 데이터를 가져오면 시작할 수 있습니다.",
+                "preview": "자동차 샘플의 뷰 36개"
+            },
+            "semiAuto": {
+                "title": "지표를 고르면 관련된 것을 보여 줍니다",
+                "description": "RATH가 다른 필드를 관련이 깊은 순서로 정리하고 관계를 차트로 그립니다. 데이터를 가져오면 시작할 수 있습니다.",
+                "preview": "자동차 샘플의 연비 예시"
+            },
+            "editor": {
+                "title": "필드를 끌어다 원하는 차트를 만드세요",
+                "description": "필드를 축과 색상에 놓으면 차트가 바로 바뀝니다. 데이터를 가져오면 시작할 수 있습니다."
+            },
+            "causal": {
+                "title": "상관관계를 넘어 가능한 인과를 살펴보세요",
+                "description": "RATH가 데이터에서 가능한 인과 관계를 그리고, 하나씩 수정하고 검증할 수 있습니다. 데이터를 가져오면 시작할 수 있습니다."
+            },
+            "dataSource": {
+                "title": "먼저 데이터를 가져오세요",
+                "description": "가져온 뒤 각 필드의 분포를 확인하고 데이터를 정리한 다음 분석을 시작할 수 있습니다."
+            }
+        }
     },
     "preference": {
         "title": "선호",
@@ -178,14 +322,14 @@
         },
         "sizeInfo": "{nCols}개의 필드, {nRows}개의 행",
         "demoDataset": {
-            "CARS": { "title": "자동차의 원산지와 제품명 및 물리적 특성입니다.", "description": "학생" },
-            "STUDENTS": { "title": "시험 성적에 영향을 미치는 요인은 무엇일까요?", "description": "BTC - 골드" },
-            "BTC_GOLD": { "title": "비트코인과 골드 가격의 이력 데이터입니다.", "description": "자동차 판매" },
-            "CAR_SALES": { "title": "자동차의 판매 데이터입니다.", "description": "대학" },
-            "COLLAGE": { "title": "대학의 공공 지표입니다.", "description": "타이타닉" },
-            "TITANIC": { "title": "타이타닉 해난사고입니다.", "description": "케플러" },
-            "KEPLER": { "title": "케플러 망원경 데이터입니다.", "description": "자전거 공유" },
-            "BIKE_SHARING_DC": { "title": "자전거 대여 데이터입니다.", "description": "이 테이블 로드 (최대 100개 행)" }
+            "CARS": { "title": "자동차", "description": "자동차의 원산지와 제품명 및 물리적 특성입니다." },
+            "STUDENTS": { "title": "학생", "description": "시험 성적에 영향을 미치는 요인은 무엇일까요?" },
+            "BTC_GOLD": { "title": "BTC - 골드", "description": "비트코인과 골드 가격의 이력 데이터입니다." },
+            "CAR_SALES": { "title": "자동차 판매", "description": "자동차의 판매 데이터입니다." },
+            "COLLAGE": { "title": "대학", "description": "대학의 공공 지표입니다." },
+            "TITANIC": { "title": "타이타닉", "description": "타이타닉 해난사고입니다." },
+            "KEPLER": { "title": "케플러", "description": "케플러 망원경 데이터입니다." },
+            "BIKE_SHARING_DC": { "title": "자전거 공유", "description": "자전거 대여 데이터입니다." }
         },
         "btn": {
             "use_table": "이 테이블 로드 (최대 100개 행)",
@@ -226,37 +370,36 @@
             },
             "sources": {
                 "file": {
-                    "name": "데이터 로드를 위해 파일을 업로드하세요. 지원되는 파일 형식: CSV, JSON 및 Excel.",
-                    "desc": "URL에서"
+                    "name": "파일",
+                    "desc": "파일을 업로드해 데이터를 불러옵니다. 지원 형식: CSV, JSON, Excel."
                 },
                 "restful": {
-                    "name": "JSON 형식의 URL에서 데이터 로드.",
-                    "desc": "데이터베이스"
+                    "name": "URL에서",
+                    "desc": "URL에서 JSON 형식의 데이터를 불러옵니다."
                 },
                 "database": {
-                    "name": "데이터 로드를 위해 데이터베이스에 연결하세요. 지원되는 데이터베이스: MySQL, PostgreSQL, Oracle, SQL Server, SQLite.",
-                    "desc": "데모"
+                    "name": "데이터베이스",
+                    "desc": "데이터베이스에 연결해 데이터를 불러옵니다. 지원: MySQL, PostgreSQL, Oracle, SQL Server, SQLite."
                 },
                 "demo": {
-                    "name": "시작하기 위해 데모 데이터셋을 로드하세요. 이것은 RATH의 특징과 작업 흐름을 익히는데 도움이 됩니다.",
-                    "desc": "클라우드"
+                    "name": "데모",
+                    "desc": "데모 데이터셋으로 RATH의 기능과 작업 흐름을 익혀 보세요."
                 },
                 "kanaries_cloud": {
-                    "name": "Kanaries Cloud에서 데이터 로드.",
-                    "desc": "Airtable"
+                    "name": "클라우드",
+                    "desc": "Kanaries Cloud에서 데이터를 불러옵니다."
                 },
                 "airtable": {
-                    "name": "Airtable에서 테이블 로드.",
-                    "desc": "기록"
+                    "name": "Airtable",
+                    "desc": "Airtable에서 테이블을 불러옵니다."
                 },
                 "local": {
-                    "name": "분석 기록에서 데이터 로드.",
-                    "desc": "OLAP"
+                    "name": "기록",
+                    "desc": "분석 기록에서 데이터를 불러옵니다."
                 },
                 "olap": {
-                    "name": "OLAP에서 데이터 로드.",
-                    "desc": "Notebook"
-
+                    "name": "OLAP",
+                    "desc": "OLAP에서 데이터를 불러옵니다."
                 }
             },
             "cloud": {

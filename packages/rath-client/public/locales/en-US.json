@@ -72,7 +72,151 @@
         "collection": "Collection",
         "dashboard": "Dashboard",
         "causal": "Causal",
-        "connection": "Data Connections"
+        "connection": "Home",
+        "library": "Results",
+        "appearance": "Appearance",
+        "light": "Light",
+        "dark": "Dark",
+        "system": "System",
+        "language": "Language",
+        "collapse": "Collapse navigation",
+        "expandNav": "Expand navigation"
+    },
+    "home": {
+        "title": "Give RATH a table and it finds the patterns",
+        "description": "Import a dataset. RATH checks how its fields relate to each other and charts what is worth a look.",
+        "loading": "Loading data",
+        "dataset": {
+            "none": "No data yet",
+            "rows": "{rows} rows",
+            "open": "Current dataset: {name}"
+        },
+        "import": {
+            "title": "Import data",
+            "drop": "Drop a CSV, Excel or JSON file here",
+            "release": "Release to import this file",
+            "choose": "Choose file",
+            "url": "URL",
+            "local": "Files are parsed and stored in your browser."
+        },
+        "sample": {
+            "title": "See a sample first",
+            "summary": "{cars} cars, {views} views found by RATH",
+            "open": "Open sample",
+            "more": "More samples",
+            "list": "All views in the sample",
+            "separator": ", ",
+            "pair": "{x} and {y}",
+            "distribution": "{name} distribution",
+            "mean": "Average {name}",
+            "origin": "Origin",
+            "year": "Year",
+            "count": "Number of cars",
+            "sizeBy": {
+                "cyl": "Larger dots have more cylinders",
+                "hp": "Larger dots have more horsepower",
+                "year": "Larger dots are newer"
+            }
+        },
+        "chart": {
+            "xAxis": "X: {name}",
+            "yAxis": "Y: {name}"
+        },
+        "origin": {
+            "usa": "USA",
+            "europe": "Europe",
+            "japan": "Japan"
+        },
+        "field": {
+            "mpg": "mileage",
+            "cyl": "cylinders",
+            "disp": "displacement",
+            "hp": "horsepower",
+            "wt": "weight",
+            "acc": "acceleration time"
+        },
+        "axis": {
+            "mpg": "Miles per gallon",
+            "cyl": "Cylinders",
+            "disp": "Displacement (cu in)",
+            "hp": "Horsepower",
+            "wt": "Weight (lb)",
+            "acc": "Acceleration time (s)"
+        },
+        "more": {
+            "cyl": "more cylinders",
+            "disp": "more displacement",
+            "hp": "more horsepower",
+            "wt": "more weight"
+        },
+        "finding": {
+            "together": "Cars with {x} have {y}",
+            "mpgRange": "6 in 10 cars get 15 to 30 miles per gallon",
+            "accRange": "More than half of the cars take 14 to 18 seconds to accelerate",
+            "rise": "{name} rose from {from} to {to} between 1970 and 1982",
+            "fall": "{name} fell from {from} to {to} between 1970 and 1982",
+            "top": {
+                "mpg": "{origin} has the best average mileage",
+                "cyl": "{origin} has the most cylinders on average",
+                "disp": "{origin} has the largest average displacement",
+                "hp": "{origin} has the most average horsepower",
+                "wt": "{origin} has the heaviest cars on average",
+                "acc": "{origin} has the longest average acceleration time"
+            }
+        },
+        "relation": {
+            "strength": "Correlation",
+            "wt": "Heavier cars go less far per gallon",
+            "disp": "Cars with more displacement go less far per gallon",
+            "hp": "Cars with more horsepower go less far per gallon",
+            "cyl": "Cars with more cylinders go less far per gallon",
+            "acc": "Acceleration time is only weakly related to mileage"
+        },
+        "resume": {
+            "title": "Pick up where you left off",
+            "opened": "Last opened",
+            "stoppedAt": "Stopped at",
+            "progress": "Progress",
+            "view": "View {index} of {count}",
+            "continue": "Continue",
+            "open": "Open",
+            "viewData": "View data",
+            "previewNote": "The two most related numeric fields in this dataset"
+        },
+        "recent": {
+            "title": "Recent data",
+            "search": "Search by name",
+            "notFound": "No matching data",
+            "size": "{rows} rows, {cols} columns",
+            "today": "Today",
+            "yesterday": "Yesterday"
+        },
+        "noData": {
+            "trySample": "Try the Cars sample",
+            "previewTitle": "What it looks like",
+            "megaAuto": {
+                "title": "Data Autopilot finds the charts worth a look",
+                "description": "RATH checks combinations of fields and puts the clearest patterns first. Import a dataset to start.",
+                "preview": "The 36 views in the Cars sample"
+            },
+            "semiAuto": {
+                "title": "Pick a measure and see what relates to it",
+                "description": "RATH ranks the other fields by how closely they relate and charts each pair. Import a dataset to start.",
+                "preview": "Mileage in the Cars sample"
+            },
+            "editor": {
+                "title": "Drag fields to build the chart you have in mind",
+                "description": "Drop fields on the axes and on color, and the chart follows. Import a dataset to start."
+            },
+            "causal": {
+                "title": "Go beyond correlation to possible causes",
+                "description": "RATH draws the causal links your data suggests, and you can edit and test each one. Import a dataset to start."
+            },
+            "dataSource": {
+                "title": "Import a dataset first",
+                "description": "You can then check how each field is distributed, clean the data and start analyzing."
+            }
+        }
     },
     "preference": {
         "title": "preference",

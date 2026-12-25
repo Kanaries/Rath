@@ -4,6 +4,7 @@ import { RESULT_STORAGE_SPLITOR, STORAGES, STORAGE_INSTANCE } from '../constants
 import type { IFieldMeta, IMuteFieldBase, IRow } from '../interfaces';
 import type { ICausalStoreSave } from '../store/causalStore/mainStore';
 import type { CausalLinkDirection } from './resolve-causal';
+import { buildDatasetPreview, type IDatasetPreview } from './dataset-preview';
 
 
 export enum DataSourceTag {
@@ -48,6 +49,8 @@ export interface IDBMeta {
     rows?: number;
     fields?: IMuteFieldBase[];
     tag?: DataSourceTag;
+    /** Absent for datasets stored before previews existed. */
+    preview?: IDatasetPreview;
     userTagGroup?: UserTagGroup | undefined;
 }
 
@@ -194,6 +197,7 @@ export async function setDataStorage(
         rows: dataSource.length,
         fields,
         tag: withHistory?.tag ?? tag,
+        preview: buildDatasetPreview(fields, dataSource),
     } as IDBMeta)
     const storages = localforage.createInstance({
         name: STORAGE_INSTANCE,
@@ -225,6 +229,17 @@ export async function updateDataStorageUserTagGroup(name: string, userTagGroup: 
         ...oldMeta,
         userTagGroup,
     } as IDBMeta)
+}
+
+/** Leaves the edit time alone: drawing a thumbnail is not opening the dataset. */
+export async function updateDataStoragePreview(name: string, preview: IDatasetPreview) {
+    const metas = localforage.createInstance({
+        name: STORAGE_INSTANCE,
+        storeName: STORAGES.META
+    });
+    const oldMeta = await metas.getItem(name) as IDBMeta | null;
+    if (!oldMeta) return;
+    await metas.setItem(name, { ...oldMeta, preview } as IDBMeta)
 }
 
 export async function updateDataConfig(name: string, value: any) {

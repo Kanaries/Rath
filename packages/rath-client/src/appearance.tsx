@@ -40,7 +40,7 @@ export function applyAppearance(appearance: Appearance, resolvedAppearance: Reso
     root.style.colorScheme = resolvedAppearance;
 
     const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    themeColor?.setAttribute('content', resolvedAppearance === 'dark' ? '#0f0f0f' : '#ffffff');
+    themeColor?.setAttribute('content', resolvedAppearance === 'dark' ? '#090a0b' : '#f4f4f5');
 }
 
 export function AppearanceProvider({ children }: { children: ReactNode }) {

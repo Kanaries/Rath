@@ -45,6 +45,8 @@ export class CommonStore {
     public customThemeConfig: VegaGlobalConfig | undefined = undefined;
     public themes: Record<string, VegaGlobalConfig | undefined> = { ...prebuiltThemes };
     public useCustomTheme: boolean = false;
+    /** The start page should open on its import view instead of on recent datasets. */
+    public importRequested: boolean = false;
     constructor() {
         const taskMode = localStorage.getItem(TASK_TEST_MODE_COOKIE_KEY) || ITaskTestMode.local;
         this.taskMode = taskMode as ITaskTestMode;
@@ -67,6 +69,13 @@ export class CommonStore {
     }
     public setAppKey(key: string) {
         this.appKey = key;
+    }
+    public requestImport() {
+        this.importRequested = true;
+        this.appKey = PIVOT_KEYS.connection;
+    }
+    public clearImportRequest() {
+        this.importRequested = false;
     }
     public setUseCustomeTheme (use: boolean) {
         this.useCustomTheme = use;

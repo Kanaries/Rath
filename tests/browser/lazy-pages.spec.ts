@@ -5,8 +5,7 @@ async function loadCars(page: Page) {
         route.fulfill({ status: 204, contentType: 'text/javascript', body: '' })
     );
     await page.goto('/', { waitUntil: 'networkidle' });
-    await page.getByRole('button', { name: /Create DataSource/i }).click();
-    await page.getByText('Demo', { exact: true }).click();
+    await page.getByRole('button', { name: 'More samples' }).click();
     await page.getByRole('gridcell', { name: /^Cars\b/ }).click();
     await expect(page.getByText(/9 columns × 406 rows/)).toBeVisible();
 }
@@ -46,8 +45,8 @@ test('every lazy page renders on its first visit', async ({ page }) => {
     await page.getByRole('button', { name: 'Dashboard Designer', exact: true }).click();
     await expect.poll(() => page.locator('main canvas').count()).toBeGreaterThan(0);
 
-    await page.getByRole('button', { name: 'Data Connections', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Create DataSource' })).toBeVisible();
+    await page.getByRole('button', { name: 'Home', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Import data' })).toBeVisible();
 
     await page.getByRole('button', { name: 'DataSource', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Start Analysis' })).toBeVisible();
@@ -65,9 +64,9 @@ test('a failed lazy chunk keeps navigation available and offers recovery', async
 
     await page.getByRole('button', { name: 'Collection', exact: true }).click();
     await expect(page.getByRole('alert')).toContainText('Unable to load this page');
-    await expect(page.getByRole('button', { name: 'Data Connections', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Home', exact: true })).toBeVisible();
 
     await page.unroute('**/assets/collection-*.js');
     await page.getByRole('button', { name: 'Reload Rath' }).click();
-    await expect(page.getByRole('button', { name: 'Create DataSource' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Choose file' })).toBeVisible();
 });
