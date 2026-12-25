@@ -7,6 +7,7 @@ import { useGlobalStore } from '../store';
 import LoginInfo from '../pages/loginInfo';
 import useHotKey from '../hooks/use-hotkey';
 import { cn } from '../utils/cn';
+import { getDatasetDisplayName } from '../utils/dataset-name';
 import { RathIcon } from './icons';
 import UserSetting from './userSettings';
 import {
@@ -35,7 +36,7 @@ const IconMap: Record<string, string> = {
     [PIVOT_KEYS.collection]: 'FavoriteStar',
     [PIVOT_KEYS.dashboard]: 'Presentation',
     [PIVOT_KEYS.causal]: 'Relationship',
-    [PIVOT_KEYS.connection]: 'Database',
+    [PIVOT_KEYS.connection]: 'Home',
 };
 
 const HotKeyMap = {
@@ -69,7 +70,7 @@ interface AppNavGroup {
 }
 
 const AppNav: React.FC = () => {
-    const { commonStore } = useGlobalStore();
+    const { commonStore, dataSourceStore } = useGlobalStore();
     const { appKey } = commonStore;
     const { state, isMobile, setOpenMobile } = useSidebar();
     const [altKeyPressed, setAltKeyPressed] = useState(false);
@@ -130,9 +131,9 @@ const AppNav: React.FC = () => {
                 key: 'eda' as const,
                 name: intl.get('menu.eda'),
                 isExpanded: expandedGroups.eda,
-                links: getLinks([PIVOT_KEYS.editor, PIVOT_KEYS.semiAuto, PIVOT_KEYS.megaAuto, PIVOT_KEYS.painter]),
+                links: getLinks([PIVOT_KEYS.megaAuto, PIVOT_KEYS.semiAuto, PIVOT_KEYS.editor, PIVOT_KEYS.causal, PIVOT_KEYS.painter]),
             },
-            library: getLinks([PIVOT_KEYS.collection, PIVOT_KEYS.dashboard, PIVOT_KEYS.causal]),
+            library: getLinks([PIVOT_KEYS.collection, PIVOT_KEYS.dashboard]),
             insiders: {
                 key: 'dev-mode' as const,
                 name: intl.get('menu.devCollection'),
@@ -240,21 +241,39 @@ const AppNav: React.FC = () => {
         ? `${window.location.origin}/`
         : `${window.location.protocol}//${window.location.host.split('.').slice(-2).join('.')}/`;
 
+    const { datasetId, rawDataMetaInfo } = dataSourceStore;
+    const rows = rawDataMetaInfo.length;
+    const hasData = rows > 0;
+    // Data pushed in by a host page has rows but no name.
+    const datasetName = hasData ? (datasetId ? getDatasetDisplayName(datasetId) : intl.get('menu.dataSource')) : intl.get('home.dataset.none');
+    const datasetLabel = hasData ? intl.get('home.dataset.open', { name: datasetName }) : datasetName;
+
     return (
-        <Sidebar collapsible="icon">
+        <Sidebar collapsible="icon" className="group-data-[side=left]:border-r-0">
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton asChild size="lg" tooltip="RATH" className="h-12">
+                        <SidebarMenuButton asChild tooltip="RATH" className="h-9 group-data-[collapsible=icon]:p-1">
                             <a href={appHome} target="_blank" rel="noreferrer" aria-label="RATH home">
-                                <img className="h-8 w-8 shrink-0 object-contain" src="./assets/kanaries-lite.png" alt="" />
-                                <span className="flex items-baseline text-xl font-normal tracking-wide">
-                                    <span>R</span>
-                                    <span className="text-[#e94726]">A</span>
-                                    <span className="text-[#eda70f]">T</span>
-                                    <span>H</span>
-                                </span>
+                                <img className="h-6 w-6 shrink-0 object-contain" src="./assets/kanaries-lite.png" alt="" />
+                                <span className="text-sm font-semibold text-sidebar-accent-foreground">RATH</span>
                             </a>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem className="mt-1">
+                        <SidebarMenuButton
+                            type="button"
+                            tooltip={datasetLabel}
+                            aria-label={datasetLabel}
+                            className="h-[34px] border bg-background"
+                            onClick={() => {
+                                commonStore.setAppKey(PIVOT_KEYS.connection);
+                                if (isMobile) setOpenMobile(false);
+                            }}
+                        >
+                            <RathIcon name="Database" />
+                            <span className={cn('min-w-0 flex-1 truncate', hasData && 'text-sidebar-accent-foreground')}>{datasetName}</span>
+                            {hasData && <span className="shrink-0 text-xs font-normal tabular-nums">{intl.get('home.dataset.rows', { rows })}</span>}
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
@@ -265,6 +284,7 @@ const AppNav: React.FC = () => {
                 </SidebarGroup>
                 {renderExpandableGroup(navigation.exploration)}
                 <SidebarGroup>
+                    <SidebarGroupLabel>{intl.get('menu.library')}</SidebarGroupLabel>
                     <SidebarGroupContent>{renderMenu(navigation.library)}</SidebarGroupContent>
                 </SidebarGroup>
                 {renderExpandableGroup(navigation.insiders)}
@@ -273,8 +293,10 @@ const AppNav: React.FC = () => {
                 </SidebarGroup>
             </SidebarContent>
             <SidebarFooter>
-                <UserSetting />
-                <LoginInfo />
+                <div className="flex items-center gap-0.5 group-data-[collapsible=icon]:flex-col">
+                    <UserSetting />
+                    <LoginInfo />
+                </div>
             </SidebarFooter>
             <SidebarRail />
         </Sidebar>

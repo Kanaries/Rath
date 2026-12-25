@@ -71,7 +71,151 @@
         "collection": "收藏夹",
         "dashboard": "报表",
         "causal": "因果分析",
-        "connection": "数据源连接"
+        "connection": "开始",
+        "library": "成果",
+        "appearance": "外观",
+        "light": "浅色",
+        "dark": "深色",
+        "system": "跟随系统",
+        "language": "语言",
+        "collapse": "收起导航",
+        "expandNav": "展开导航"
+    },
+    "home": {
+        "title": "把表格交给 RATH，规律它自己找",
+        "description": "导入一份数据，RATH 会逐一检查字段之间的关系，把值得看的画成图。",
+        "loading": "正在加载数据",
+        "dataset": {
+            "none": "还没有数据",
+            "rows": "{rows} 行",
+            "open": "当前数据：{name}"
+        },
+        "import": {
+            "title": "导入数据",
+            "drop": "把 CSV、Excel 或 JSON 文件拖到这里",
+            "release": "松开鼠标，导入这个文件",
+            "choose": "选择文件",
+            "url": "网址",
+            "local": "文件在你的浏览器里解析和保存。"
+        },
+        "sample": {
+            "title": "先看一份示例",
+            "summary": "{cars} 辆汽车，RATH 找到 {views} 个视图",
+            "open": "打开示例",
+            "more": "更多示例",
+            "list": "示例里的全部视图",
+            "separator": "、",
+            "pair": "{x}与{y}",
+            "distribution": "{name}的分布",
+            "mean": "平均{name}",
+            "origin": "产地",
+            "year": "年份",
+            "count": "车辆数",
+            "sizeBy": {
+                "cyl": "圆越大，气缸越多",
+                "hp": "圆越大，马力越大",
+                "year": "圆越大，年份越近"
+            }
+        },
+        "chart": {
+            "xAxis": "横轴 {name}",
+            "yAxis": "纵轴 {name}"
+        },
+        "origin": {
+            "usa": "美国",
+            "europe": "欧洲",
+            "japan": "日本"
+        },
+        "field": {
+            "mpg": "每加仑里程",
+            "cyl": "气缸数",
+            "disp": "排量",
+            "hp": "马力",
+            "wt": "车重",
+            "acc": "加速时间"
+        },
+        "axis": {
+            "mpg": "每加仑里程（英里）",
+            "cyl": "气缸数",
+            "disp": "排量（立方英寸）",
+            "hp": "马力",
+            "wt": "车重（磅）",
+            "acc": "加速时间（秒）"
+        },
+        "more": {
+            "cyl": "气缸越多",
+            "disp": "排量越大",
+            "hp": "马力越大",
+            "wt": "车身越重"
+        },
+        "finding": {
+            "together": "{x}，{y}",
+            "mpgRange": "每 10 辆车里有 6 辆，每加仑跑 15 到 30 英里",
+            "accRange": "超过一半的车，加速时间在 14 到 18 秒之间",
+            "rise": "1970 到 1982 年，{name}从 {from} 升到 {to}",
+            "fall": "1970 到 1982 年，{name}从 {from} 降到 {to}",
+            "top": {
+                "mpg": "{origin}车每加仑跑得最远",
+                "cyl": "{origin}车的平均气缸数最多",
+                "disp": "{origin}车的平均排量最大",
+                "hp": "{origin}车的平均马力最大",
+                "wt": "{origin}车平均最重",
+                "acc": "{origin}车的平均加速时间最长"
+            }
+        },
+        "relation": {
+            "strength": "相关程度",
+            "wt": "车越重，每加仑跑得越近",
+            "disp": "排量越大，每加仑跑得越近",
+            "hp": "马力越大，每加仑跑得越近",
+            "cyl": "气缸越多，每加仑跑得越近",
+            "acc": "加速时间和每加仑里程只有较弱的关系"
+        },
+        "resume": {
+            "title": "接着上次继续",
+            "opened": "上次打开",
+            "stoppedAt": "停在",
+            "progress": "进度",
+            "view": "第 {index} 个视图，共 {count} 个",
+            "continue": "继续探索",
+            "open": "打开",
+            "viewData": "查看数据",
+            "previewNote": "这份数据里关系最密切的两个数值字段"
+        },
+        "recent": {
+            "title": "最近的数据",
+            "search": "按名称搜索",
+            "notFound": "没有匹配的数据",
+            "size": "{rows} 行，{cols} 列",
+            "today": "今天",
+            "yesterday": "昨天"
+        },
+        "noData": {
+            "trySample": "用汽车示例试试",
+            "previewTitle": "用起来是这样",
+            "megaAuto": {
+                "title": "全自动探索会替你找出值得看的图",
+                "description": "RATH 逐一检查字段组合，把规律最明显的排在前面。先导入一份数据就能开始。",
+                "preview": "以汽车示例的 36 个视图为例"
+            },
+            "semiAuto": {
+                "title": "选一个指标，看看什么和它有关",
+                "description": "RATH 会按相关程度排好其他字段，并画出每一对的关系。先导入一份数据就能开始。",
+                "preview": "以汽车示例的每加仑里程为例"
+            },
+            "editor": {
+                "title": "拖动字段，画出你想要的图",
+                "description": "把字段拖到横轴、纵轴和颜色上，图表随之更新。先导入一份数据就能开始。"
+            },
+            "causal": {
+                "title": "从相关再往前一步，看看可能的因果",
+                "description": "RATH 根据数据画出字段之间可能的因果关系，你可以逐条修改和检验。先导入一份数据就能开始。"
+            },
+            "dataSource": {
+                "title": "先导入一份数据",
+                "description": "导入后可以在这里查看每个字段的分布、清洗数据，再开始分析。"
+            }
+        }
     },
     "preference": {
         "title": "个人偏好",
@@ -189,12 +333,12 @@
         "demoDataset": {
             "CARS": { "title": "汽车数据集", "description": "记录了汽车的型号、厂商、物理参数的数据。" },
             "STUDENTS": { "title": "学生成绩数据集", "description": "分析学生的成绩和部分其他因素等关系。" },
-            "BTC_GOLD": { "title": "比特币-金价数据集", "description": "" },
-            "CAR_SALES": { "title": "汽车销售数据集", "description": "" },
-            "COLLAGE": { "title": "大学数据集", "description": "" },
-            "TITANIC": { "title": "泰坦尼克数据集", "description": "" },
-            "KEPLER": { "title": "开普勒数据集", "description": "" },
-            "BIKE_SHARING_DC": { "title": "共享单车数据集", "description": "" }
+            "BTC_GOLD": { "title": "比特币-金价数据集", "description": "比特币和黄金的每日价格，适合看走势和两者的关系。" },
+            "CAR_SALES": { "title": "汽车销售数据集", "description": "各款汽车的销量、价格和参数。" },
+            "COLLAGE": { "title": "大学数据集", "description": "美国大学的录取率、学费、毕业收入等信息。" },
+            "TITANIC": { "title": "泰坦尼克数据集", "description": "泰坦尼克号乘客的信息和生还情况。" },
+            "KEPLER": { "title": "开普勒数据集", "description": "开普勒望远镜观测到的候选行星及其测量数据。" },
+            "BIKE_SHARING_DC": { "title": "共享单车数据集", "description": "华盛顿共享单车每小时的骑行量，以及天气和日期。" }
         },
         "btn": {
             "use_table": "导入这些数据 (最大 100 行)",
@@ -256,6 +400,40 @@
                     "array": "数组",
                     "array_with_meta": "数组和元数据",
                     "others": "其他"
+                }
+            },
+            "sources": {
+                "file": {
+                    "name": "文件",
+                    "desc": "上传文件来加载数据，支持 CSV、JSON 和 Excel。"
+                },
+                "restful": {
+                    "name": "网址",
+                    "desc": "从网址加载 JSON 格式的数据。"
+                },
+                "database": {
+                    "name": "数据库",
+                    "desc": "连接数据库来加载数据，支持 MySQL、PostgreSQL、Oracle、SQL Server 和 SQLite 等。"
+                },
+                "demo": {
+                    "name": "示例数据",
+                    "desc": "选一份示例数据，熟悉 RATH 的功能和流程。"
+                },
+                "kanaries_cloud": {
+                    "name": "云",
+                    "desc": "从 Kanaries Cloud 加载数据。"
+                },
+                "airtable": {
+                    "name": "Airtable",
+                    "desc": "加载 Airtable 里的表格。"
+                },
+                "local": {
+                    "name": "历史",
+                    "desc": "从分析历史里加载数据。"
+                },
+                "olap": {
+                    "name": "OLAP",
+                    "desc": "从 OLAP 加载数据。"
                 }
             }
         },

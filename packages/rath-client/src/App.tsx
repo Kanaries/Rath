@@ -8,6 +8,7 @@ import CrInfo from './components/crInfo';
 import PerformanceWindow from './components/performance-window';
 import useHotKey from './hooks/use-hotkey';
 import useErrorBoundary from './hooks/use-error-boundary';
+import { useLastSessionRecorder } from './hooks/use-last-session';
 import { Button } from './components/ui/button';
 import { Spinner } from './components/ui/spinner';
 import { SidebarInset, SidebarProvider, SidebarTrigger } from './components/ui/sidebar';
@@ -23,11 +24,16 @@ const Collection = lazy(() => import('./pages/collection'));
 const Dashboard = lazy(() => import('./pages/dashboard'));
 const CausalPage = lazy(() => import('./pages/causal'));
 const DataConnection = lazy(() => import('./pages/dataConnection'));
+const NoData = lazy(() => import('./pages/noData'));
 
 function App() {
-    const { langStore, commonStore, dataSourceStore } = useGlobalStore();
+    const { langStore, commonStore, dataSourceStore, megaAutoStore } = useGlobalStore();
     const { appKey, navMode } = commonStore;
     const canAnalyze = dataSourceStore.satisfyAnalysisCondition;
+    const hasData = dataSourceStore.rawDataMetaInfo.length > 0;
+    // Results can also be restored from a saved workspace, without the rows they came from.
+    const hasInsights = megaAutoStore.insightSpaces.length > 0;
+    useLastSessionRecorder();
 
     const LazyPageBoundary = useErrorBoundary(
         () => (
@@ -94,14 +100,14 @@ function App() {
                             }
                         >
                             {appKey === PIVOT_KEYS.dataSource && <DataSourceBoard />}
-                            {appKey === PIVOT_KEYS.editor && <VisualInterface />}
-                            {appKey === PIVOT_KEYS.megaAuto && <LTSPage />}
-                            {appKey === PIVOT_KEYS.semiAuto && <PatternPage />}
+                            {appKey === PIVOT_KEYS.editor && (hasData ? <VisualInterface /> : <NoData page={appKey} />)}
+                            {appKey === PIVOT_KEYS.megaAuto && (hasData || hasInsights ? <LTSPage /> : <NoData page={appKey} />)}
+                            {appKey === PIVOT_KEYS.semiAuto && (hasData ? <PatternPage /> : <NoData page={appKey} />)}
                             {appKey === PIVOT_KEYS.painter && <Painter />}
                             {appKey === PIVOT_KEYS.dashBoardDesigner && <ProgressiveDashboard />}
                             {appKey === PIVOT_KEYS.collection && <Collection />}
                             {appKey === PIVOT_KEYS.dashboard && <Dashboard />}
-                            {appKey === PIVOT_KEYS.causal && <CausalPage />}
+                            {appKey === PIVOT_KEYS.causal && (hasData ? <CausalPage /> : <NoData page={appKey} />)}
                             {appKey === PIVOT_KEYS.connection && <DataConnection />}
                         </Suspense>
                     </LazyPageBoundary>

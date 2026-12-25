@@ -82,11 +82,17 @@ const LoginInfo: FC = () => {
                     </Container>
                 </DialogContent>
             </Dialog>
-            <SidebarMenu>
+            <SidebarMenu className="w-auto">
                 <SidebarMenuItem>
-                    <SidebarMenuButton type="button" tooltip={preferencesLabel} aria-label={preferencesLabel} onClick={() => setShowUserPanel(true)}>
-                        <RathIcon name="PlayerSettings" />
-                        <span>{preferencesLabel}</span>
+                    <SidebarMenuButton
+                        type="button"
+                        className="h-8 w-8 justify-center"
+                        tooltip={preferencesLabel}
+                        title={preferencesLabel}
+                        aria-label={preferencesLabel}
+                        onClick={() => setShowUserPanel(true)}
+                    >
+                        <RathIcon name="Settings" />
                     </SidebarMenuButton>
                 </SidebarMenuItem>
             </SidebarMenu>
