@@ -6,6 +6,7 @@ import FilterWorker from '../workers/filterData.worker?worker';
 import LabDistVisWorker from '../workers/labDistVis.worker?worker';
 
 import { MessageProps } from '../workers/engine/service';
+import type { IInferMetaResult } from '../workers/engine/metaInfer';
 
 import { CleanMethod, ICol, IFieldMeta, IFilter, IMuteFieldBase, IRawField, IRow } from '../interfaces';
 import { ILoaProps } from '../workers/loa/service';
@@ -83,11 +84,11 @@ export interface InferMetaServiceProps {
     dataSource: IRow[];
     fields: IMuteFieldBase[];
 }
-export async function inferMetaService(props: InferMetaServiceProps): Promise<IRawField[]> {
-    let metas: IRawField[] = [];
+export async function inferMetaService(props: InferMetaServiceProps): Promise<IInferMetaResult> {
+    let metas: IInferMetaResult = { fields: [], columns: {} };
     try {
         const worker = new InferMetaWorker();
-        const result = await workerService<IRawField[], InferMetaServiceProps>(worker, props);
+        const result = await workerService<IInferMetaResult, InferMetaServiceProps>(worker, props);
         if (result.success) {
             metas = result.data;
         } else {

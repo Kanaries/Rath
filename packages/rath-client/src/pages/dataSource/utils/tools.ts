@@ -1,7 +1,6 @@
 import { Cleaner } from "visual-insights";
 import { RATH_INDEX_COLUMN_KEY } from "../../../constants";
 import { IMuteFieldBase, IRow } from "../../../interfaces";
-import { formatTimeField } from "../../../utils/transform";
 
 /**
  * 给数据添加特殊的index key，注意这是一个会修改参数的函数
@@ -82,8 +81,8 @@ export function transFileData (rawData: IRow[]) {
         return {
             fid: fids[index],
             name,
-            analyticType: '?', //inferAnalyticType(rawData, fid),
-            semanticType: '?', //inferSemanticType(rawData, fid),
+            analyticType: '?',
+            semanticType: '?',
             disable: '?',
             geoRole: '?'
         }
@@ -97,8 +96,6 @@ export function transFileData (rawData: IRow[]) {
         geoRole: 'none'
     })
     trimValues(rawData, fids)
-    const timeFieldKeys = tmpFields.filter(f => f.semanticType === 'temporal').map(f => f.fid);
-    formatTimeField(rawData, timeFieldKeys);
     return {
         fields: tmpFields,
         dataSource: rawData
